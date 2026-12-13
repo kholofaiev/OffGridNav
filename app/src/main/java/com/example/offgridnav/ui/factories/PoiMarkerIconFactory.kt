@@ -35,16 +35,16 @@ object PoiMarkerIconFactory {
             "cave" -> R.drawable.cave to Color.parseColor("#8D6E63")
             "cliffs" -> R.drawable.cliffs to Color.parseColor("#8D6E63")
             "waterfall" -> R.drawable.waterfalls to Color.parseColor("#1565C0")
-            "visitor centre" -> R.drawable.visitor_cntre to Color.parseColor("#8D6E63")
+            "visitor centre" -> R.drawable.visitor_cntre to Color.parseColor("#818181")
             "beach" -> R.drawable.beach to Color.parseColor("#EF6C00")
             else -> {
                 // 2. Fall back to general category marker
                 when (catKey) {
                     "culture" -> R.drawable.culture to Color.parseColor("#FFC219")       // Yellow
                     "food & drink" -> R.drawable.food to Color.parseColor("#EF6C00")     // Warm orange // Earth brown
-                    "history" -> R.drawable.history to Color.parseColor("#8D6E63")       // Stone brown
+                    "history" -> R.drawable.history to Color.parseColor("#818181")       // Stone Gray
                     "landmark" -> R.drawable.landmark to Color.parseColor("#1565C0")     // Atlantic blue
-                    "nature" -> R.drawable.nature to natureGreen                         // Forest green
+                    "nature" -> R.drawable.nature to natureGreen                                     // Forest green
                     "shopping" -> R.drawable.shopping to Color.parseColor("#C2185B")     // Berry pink
                     else -> R.drawable.landmark to Color.parseColor("#455A64")           // Slate fallback
                 }

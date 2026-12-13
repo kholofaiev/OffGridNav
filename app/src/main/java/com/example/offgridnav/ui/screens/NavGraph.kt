@@ -9,15 +9,27 @@ import androidx.navigation.compose.rememberNavController
 import androidx.navigation.navArgument
 
 @Composable
-fun NavGraph(modifier: Modifier = Modifier) {
+fun NavGraph(
+    regionSlug: String,
+    modifier: Modifier = Modifier
+) {
     val navController = rememberNavController()
 
-    NavHost(navController = navController, startDestination = "Map") {
+    NavHost(
+        navController = navController,
+        startDestination = "Map",
+        modifier = modifier
+    ) {
         composable(route = "Map") {
-            MapScreen(navController = navController)
+            MapScreen(
+                regionSlug = regionSlug,
+                navController = navController
+            )
         }
         composable(route = "Explore") {
-            PoiListScreen(navController = navController,
+            PoiListScreen(
+                regionSlug = regionSlug,
+                navController = navController,
                 onPoiClick = { poi ->
                     navController.navigate("poi_detail/${poi.id}")
                 }
@@ -29,14 +41,14 @@ fun NavGraph(modifier: Modifier = Modifier) {
         ) { backStackEntry ->
             val poiId = backStackEntry.arguments?.getLong("poiId") ?: return@composable
             PoiDetailScreen(
+                regionSlug = regionSlug,
                 poiId = poiId,
                 onBack = { navController.popBackStack() }
             )
         }
-        composable(
-            route = "Favorite"
-        ){
+        composable(route = "Favorite") {
             FavoriteScreen(
+                regionSlug = regionSlug,
                 navController = navController,
                 onPoiClick = { poi ->
                     navController.navigate("poi_detail/${poi.id}")
@@ -44,6 +56,4 @@ fun NavGraph(modifier: Modifier = Modifier) {
             )
         }
     }
-
-    
 }

@@ -36,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.offgridnav.R
 import com.example.offgridnav.clases.AppDatabase
+import com.example.offgridnav.clases.PoiRepository
 import com.example.offgridnav.clases.RegionConfig
 import com.example.offgridnav.ui.views.PoiDetailContent
 import java.io.IOException
@@ -43,13 +44,14 @@ import java.io.IOException
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun PoiDetailScreen(
+    regionSlug: String,
     poiId: Long,
     onBack: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val dao = remember { AppDatabase.getInstance(context).poiDao() }
-    val poi by dao.observePoiById(poiId).collectAsState(initial = null)
+    val repository = remember(regionSlug) { PoiRepository.getInstance(context, regionSlug) }
+    val poi by repository.observePoiById(poiId).collectAsState(initial = null)
 
     Scaffold(
         modifier = modifier.fillMaxSize(),
@@ -78,13 +80,16 @@ fun PoiDetailScreen(
             ) {
                 PoiDetailContent(
                     poi = currentPoi,
-                    poiDao = dao,
+                    onToggleFavorite = { poiId -> repository.toggleFavorite(poiId) },
                     modifier = Modifier.fillMaxWidth()
                 )
 
                 PoiPhotoImage(
                     title = currentPoi.title,
                     contentDescription = currentPoi.title,
+                    regionSlug = regionSlug,
+                    folderPath = repository.activeRegion.photosAssetFolder,
+                    extensions = repository.activeRegion.storage.photos.supportedExtensions,
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
                         .fillMaxWidth()
@@ -110,12 +115,13 @@ fun PoiDetailScreen(
 fun PoiPhotoImage(
     title: String,
     contentDescription: String?,
+    regionSlug: String,
     modifier: Modifier = Modifier,
     folderPath: String? = null,
     extensions: List<String>? = null
 ) {
     val context = LocalContext.current
-    val regionConfig = remember { RegionConfig.load(context) }
+    val regionConfig = remember(regionSlug) { RegionConfig.load(context, regionSlug) }
     val resolvedFolderPath = folderPath ?: regionConfig.photosAssetFolder
     val resolvedExtensions = extensions ?: regionConfig.storage.photos.supportedExtensions
 

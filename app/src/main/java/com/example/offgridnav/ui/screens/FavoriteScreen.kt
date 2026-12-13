@@ -33,18 +33,20 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.offgridnav.clases.AppDatabase
 import com.example.offgridnav.clases.PoiEntry
+import com.example.offgridnav.clases.PoiRepository
 import com.example.offgridnav.ui.views.NavigationRow
 import kotlin.text.take
 
 @Composable
 fun FavoriteScreen(
-    modifier: Modifier = Modifier,
+    regionSlug: String,
     navController: NavController,
-    onPoiClick: (PoiEntry) -> Unit
+    onPoiClick: (PoiEntry) -> Unit,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val dao = remember { AppDatabase.getInstance(context).poiDao() }
-    val pois by dao.observeAllPois().collectAsState(initial = emptyList())
+    val repository = remember(regionSlug) { PoiRepository.getInstance(context, regionSlug) }
+    val pois by repository.observeFavorites().collectAsState(initial = emptyList())
 
     var searchQuery by remember { mutableStateOf("") }
     var selectedCategory by remember { mutableStateOf<String?>(null) }

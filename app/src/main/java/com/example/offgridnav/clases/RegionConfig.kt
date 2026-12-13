@@ -13,18 +13,14 @@ data class RegionConfig(
     val map: MapConfig
 ) {
     data class StorageConfig(
-        val regionsBaseDir: String,
-        val regionDirPattern: String,
         val database: DatabaseConfig,
         val mbtiles: MbtilesConfig,
         val photos: PhotosConfig
     )
 
     data class DatabaseConfig(
-        val fileNamePattern: String,
-        val assetPathPattern: String,
-        val defaultFileName: String,
-        val defaultAssetPath: String
+        val fileName: String,
+        val assetPath: String
     )
 
     data class MbtilesConfig(
@@ -37,7 +33,6 @@ data class RegionConfig(
 
     data class PhotosConfig(
         val assetFolder: String,
-        val assetFolderPattern: String,
         val supportedExtensions: List<String>
     )
 
@@ -50,56 +45,55 @@ data class RegionConfig(
     )
 
     val regionDirPath: String
-        get() = regionDirPattern.ifBlank { "${storage.regionsBaseDir}/$slug" }
-            .replace("{slug}", slug)
+        get() = "regions/$slug"
 
     val dbFileName: String
-        get() = storage.database.fileNamePattern.replace("{slug}", slug)
-            .ifBlank { storage.database.defaultFileName }
+        get() = storage.database.fileName
 
     val dbAssetPath: String
-        get() = storage.database.assetPathPattern.replace("{slug}", slug)
-            .ifBlank { storage.database.defaultAssetPath }
+        get() = storage.database.assetPath
 
     val photosAssetFolder: String
-        get() = storage.photos.assetFolderPattern.replace("{slug}", slug)
-            .ifBlank { storage.photos.assetFolder }
-
-    private val regionDirPattern: String
-        get() = storage.regionDirPattern
+        get() = storage.photos.assetFolder
 
     companion object {
         @Volatile
         private var cachedConfig: RegionConfig? = null
         private var cachedSlug: String? = null
 
-        fun load(context: Context, regionSlug: String = "burren"): RegionConfig {
+        fun load(context: Context, regionSlug: String): RegionConfig {
+            val cleanSlug = regionSlug.trim()
+            require(cleanSlug.isNotEmpty()) { "regionSlug must not be blank" }
+
             val existing = cachedConfig
-            if (existing != null && cachedSlug == regionSlug) {
+            if (existing != null && cachedSlug == cleanSlug) {
                 return existing
             }
 
             return synchronized(this) {
                 val current = cachedConfig
-                if (current != null && cachedSlug == regionSlug) {
+                if (current != null && cachedSlug == cleanSlug) {
                     return@synchronized current
                 }
 
+                val configAssetPath = "regions/$cleanSlug/config.json"
                 val jsonString = context.applicationContext.assets
-                    .open("regions/$regionSlug/config.json")
+                    .open(configAssetPath)
                     .bufferedReader()
                     .use { it.readText() }
 
                 val root = JSONObject(jsonString)
                 val storageObj = root.getJSONObject("storage")
-                val dbObj = storageObj.getJSONObject("database")
+                val dbObj = storageObj.optJSONObject("database")
                 val mbtilesObj = storageObj.getJSONObject("mbtiles")
-                val photosObj = storageObj.getJSONObject("photos")
+                val photosObj = storageObj.optJSONObject("photos")
                 val mapObj = root.getJSONObject("map")
                 val centerObj = mapObj.getJSONObject("initialCenter")
                 val boundsObj = mapObj.getJSONObject("bounds")
 
-                val extArray = photosObj.optJSONArray("supportedExtensions")
+                val resolvedSlug = root.optString("slug", cleanSlug).ifBlank { cleanSlug }
+
+                val extArray = photosObj?.optJSONArray("supportedExtensions")
                 val extensions = if (extArray != null) {
                     List(extArray.length()) { idx -> extArray.getString(idx) }
                 } else {
@@ -107,43 +101,48 @@ data class RegionConfig(
                 }
 
                 val parsed = RegionConfig(
-                    slug = root.optString("slug", regionSlug),
-                    displayName = root.optString("displayName", regionSlug),
+                    slug = resolvedSlug,
+                    displayName = root.optString("displayName", resolvedSlug),
                     exploreTitle = root.optString("exploreTitle", "Explore"),
                     storage = StorageConfig(
-                        regionsBaseDir = storageObj.optString("regionsBaseDir", "regions"),
-                        regionDirPattern = storageObj.optString("regionDirPattern", "regions/{slug}"),
                         database = DatabaseConfig(
-                            fileNamePattern = dbObj.optString("fileNamePattern", "{slug}.db"),
-                            assetPathPattern = dbObj.optString(
-                                "assetPathPattern",
-                                "regions/{slug}/{slug}.db"
-                            ),
-                            defaultFileName = dbObj.optString("defaultFileName", "$regionSlug.db"),
-                            defaultAssetPath = dbObj.optString(
-                                "defaultAssetPath",
-                                "regions/$regionSlug/$regionSlug.db"
-                            )
+                            fileName = dbObj?.optString("fileName", "$resolvedSlug.db")
+                                ?.ifBlank { "$resolvedSlug.db" }
+                                ?: "$resolvedSlug.db",
+                            assetPath = dbObj?.optString(
+                                "assetPath",
+                                "regions/$resolvedSlug/$resolvedSlug.db"
+                            )?.ifBlank { "regions/$resolvedSlug/$resolvedSlug.db" }
+                                ?: "regions/$resolvedSlug/$resolvedSlug.db"
                         ),
                         mbtiles = MbtilesConfig(
-                            tileSourceName = mbtilesObj.optString("tileSourceName", "${regionSlug}Tiles"),
-                            fileName = mbtilesObj.optString("fileName", "${regionSlug}Tiles.mbtiles"),
+                            tileSourceName = mbtilesObj.optString(
+                                "tileSourceName",
+                                "${resolvedSlug}Tiles"
+                            ),
+                            fileName = mbtilesObj.optString(
+                                "fileName",
+                                "${resolvedSlug}Tiles.mbtiles"
+                            ),
                             assetPath = mbtilesObj.optString(
                                 "assetPath",
-                                "regions/$regionSlug/${regionSlug}Tiles.mbtiles"
+                                "regions/$resolvedSlug/${resolvedSlug}Tiles.mbtiles"
                             ),
-                            defaultTileExtension = mbtilesObj.optString("defaultTileExtension", ".png"),
-                            defaultTileSizePixels = mbtilesObj.optInt("defaultTileSizePixels", 256)
+                            defaultTileExtension = mbtilesObj.optString(
+                                "defaultTileExtension",
+                                ".png"
+                            ),
+                            defaultTileSizePixels = mbtilesObj.optInt(
+                                "defaultTileSizePixels",
+                                256
+                            )
                         ),
                         photos = PhotosConfig(
-                            assetFolder = photosObj.optString(
+                            assetFolder = photosObj?.optString(
                                 "assetFolder",
-                                "regions/$regionSlug/photos"
-                            ),
-                            assetFolderPattern = photosObj.optString(
-                                "assetFolderPattern",
-                                "regions/{slug}/photos"
-                            ),
+                                "regions/$resolvedSlug/photos"
+                            )?.ifBlank { "regions/$resolvedSlug/photos" }
+                                ?: "regions/$resolvedSlug/photos",
                             supportedExtensions = extensions
                         )
                     ),
@@ -164,7 +163,7 @@ data class RegionConfig(
                     )
                 )
 
-                cachedSlug = regionSlug
+                cachedSlug = cleanSlug
                 cachedConfig = parsed
                 parsed
             }

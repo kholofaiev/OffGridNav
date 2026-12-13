@@ -19,9 +19,12 @@ class MainActivity : ComponentActivity() {
         config.userAgentValue = packageName
         config.osmdroidBasePath = File(ctx.filesDir, "osmdroid").apply { mkdirs() }
         config.osmdroidTileCache = File(ctx.cacheDir, "osmdroid").apply { mkdirs() }
+
+        val activeRegionSlug = "burren" // Points to assets/regions/burren/region.json
+
         setContent {
             OffGridNavTheme {
-                NavGraph()
+                NavGraph(regionSlug = activeRegionSlug)
             }
         }
     }

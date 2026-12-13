@@ -6,6 +6,7 @@ import androidx.room3.Room
 import androidx.room3.RoomDatabase
 import java.io.File
 import java.io.FileOutputStream
+import java.util.concurrent.ConcurrentHashMap
 
 @Database(
     entities = [PoiEntry::class, Town::class],
@@ -17,15 +18,12 @@ abstract class AppDatabase : RoomDatabase() {
     abstract fun poiDao(): PoiDao
 
     companion object {
-        @Volatile
-        private var INSTANCE: AppDatabase? = null
+        private val instances = ConcurrentHashMap<String, AppDatabase>()
 
-        fun getRegionDbFile(context: Context, regionSlug: String? = null): File {
-            val config = RegionConfig.load(
-                context,
-                regionSlug ?: RegionConfig.load(context).slug
-            )
-            val dir = File(context.applicationContext.filesDir, config.regionDirPath).apply {
+        fun getRegionDbFile(context: Context, regionSlug: String): File {
+            val appContext = context.applicationContext
+            val config = RegionConfig.load(appContext, regionSlug)
+            val dir = File(appContext.filesDir, config.regionDirPath).apply {
                 mkdirs()
             }
             return File(dir, config.dbFileName)
@@ -33,20 +31,20 @@ abstract class AppDatabase : RoomDatabase() {
 
         fun ensureRegionDbCopiedFromAsset(
             context: Context,
-            regionSlug: String? = null,
+            regionSlug: String,
             assetPath: String? = null
         ): File {
-            val config = RegionConfig.load(
-                context,
-                regionSlug ?: RegionConfig.load(context).slug
-            )
+            val appContext = context.applicationContext
+            val config = RegionConfig.load(appContext, regionSlug)
             val resolvedAssetPath = assetPath ?: config.dbAssetPath
-            val destFile = getRegionDbFile(context, config.slug)
+            val destFile = getRegionDbFile(appContext, config.slug)
+
             if (destFile.exists() && destFile.length() > 0L) {
                 return destFile
             }
+
             val tmpFile = File(destFile.parentFile, "${destFile.name}.tmp")
-            context.applicationContext.assets.open(resolvedAssetPath).use { input ->
+            appContext.assets.open(resolvedAssetPath).use { input ->
                 FileOutputStream(tmpFile).use { output ->
                     input.copyTo(output)
                 }
@@ -58,18 +56,17 @@ abstract class AppDatabase : RoomDatabase() {
             return destFile
         }
 
-        fun getInstance(context: Context, regionSlug: String? = null): AppDatabase {
-            val resolvedSlug = regionSlug ?: RegionConfig.load(context).slug
-            return INSTANCE ?: synchronized(this) {
-                INSTANCE ?: run {
-                    val appContext = context.applicationContext
-                    val dbFile = ensureRegionDbCopiedFromAsset(appContext, resolvedSlug)
-                    Room.databaseBuilder(
-                        appContext,
-                        AppDatabase::class.java,
-                        dbFile.absolutePath
-                    ).build().also { INSTANCE = it }
-                }
+        fun getInstance(context: Context, regionSlug: String): AppDatabase {
+            val appContext = context.applicationContext
+            val config = RegionConfig.load(appContext, regionSlug)
+
+            return instances.computeIfAbsent(config.slug) { slug ->
+                val dbFile = ensureRegionDbCopiedFromAsset(appContext, slug)
+                Room.databaseBuilder(
+                    appContext,
+                    AppDatabase::class.java,
+                    dbFile.absolutePath
+                ).build()
             }
         }
     }

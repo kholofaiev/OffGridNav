@@ -31,7 +31,7 @@ import androidx.compose.runtime.setValue
 @Composable
 fun PoiDetailContent(
     poi: PoiEntry,
-    poiDao: PoiDao,
+    onToggleFavorite: suspend (Long) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val coroutineScope = rememberCoroutineScope()
@@ -74,7 +74,7 @@ fun PoiDetailContent(
                     val nextState = !isFavorite
                     isFavorite = nextState
                     coroutineScope.launch {
-                        poiDao.toggleFavorite(poi.id)
+                        onToggleFavorite(poi.id)
                     }
                 }
             ) {
@@ -112,7 +112,7 @@ fun PoiDetailContent(
             )
         }
         val entranceFee = poi.entranceFee
-        if (entranceFee?.toDouble() == 0.0) {
+        if (entranceFee == 0.0) {
             Text(
                 text = "Visit is free of charge",
                 style = MaterialTheme.typography.bodyMedium,

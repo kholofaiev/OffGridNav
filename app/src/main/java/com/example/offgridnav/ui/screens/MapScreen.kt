@@ -17,6 +17,7 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
 import com.example.offgridnav.clases.AppDatabase
 import com.example.offgridnav.clases.PoiEntry
+import com.example.offgridnav.clases.PoiRepository
 import com.example.offgridnav.clases.RegionConfig
 import com.example.offgridnav.ui.views.AppMapView
 import com.example.offgridnav.ui.views.NavigationRow
@@ -26,15 +27,14 @@ import org.osmdroid.util.GeoPoint
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun MapScreen(
-    modifier: Modifier = Modifier,
+    regionSlug: String,
     navController: NavController,
+    modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
-    val regionConfig = remember { RegionConfig.load(context) }
-    val dao = remember(regionConfig.slug) {
-        AppDatabase.getInstance(context, regionConfig.slug).poiDao()
-    }
-    val pois by dao.observeAllPois().collectAsState(initial = emptyList())
+    val repository = remember(regionSlug) { PoiRepository.getInstance(context, regionSlug) }
+    val regionConfig = repository.activeRegion
+    val pois by repository.observeAllPois().collectAsState(initial = emptyList())
     var selectedPoi by remember { mutableStateOf<PoiEntry?>(null) }
 
     var savedLat by rememberSaveable { mutableStateOf<Double?>(null) }
@@ -91,7 +91,10 @@ fun MapScreen(
             onDismissRequest = { selectedPoi = null },
             sheetState = sheetState
         ) {
-            PoiDetailContent(poi = activePoi, dao)
+            PoiDetailContent(
+                poi = activePoi,
+                onToggleFavorite = { poiId -> repository.toggleFavorite(poiId) }
+            )
         }
     }
 }

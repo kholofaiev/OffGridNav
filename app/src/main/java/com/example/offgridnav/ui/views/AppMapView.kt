@@ -48,7 +48,7 @@ fun AppMapView(
     maxZoom: Int,
     onPoiClick: (PoiEntry) -> Unit,
     modifier: Modifier = Modifier,
-    regionSlug: String? = null,
+    regionSlug: String,
     mbtilesFileName: String? = null,
     assetMbtilesPath: String? = null,
     tileExtension: String? = null,
@@ -61,13 +61,12 @@ fun AppMapView(
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val regionConfig = remember(regionSlug) {
-        RegionConfig.load(context, regionSlug ?: RegionConfig.load(context).slug)
+        RegionConfig.load(context, regionSlug)
     }
 
     val resolvedSlug = regionConfig.slug
     val resolvedFileName = mbtilesFileName ?: regionConfig.storage.mbtiles.fileName
     val resolvedAssetPath = assetMbtilesPath ?: regionConfig.storage.mbtiles.assetPath
-    val resolvedTileExtension = tileExtension ?: regionConfig.storage.mbtiles.defaultTileExtension
     val resolvedTileSize = tileSizePixels ?: regionConfig.storage.mbtiles.defaultTileSizePixels
 
     var mbtilesFile by remember(resolvedSlug, resolvedFileName, resolvedAssetPath) {
