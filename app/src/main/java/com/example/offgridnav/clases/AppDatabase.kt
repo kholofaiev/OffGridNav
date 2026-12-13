@@ -20,24 +20,33 @@ abstract class AppDatabase : RoomDatabase() {
         @Volatile
         private var INSTANCE: AppDatabase? = null
 
-        fun getRegionDbFile(context: Context, regionSlug: String = "burren"): File {
-            val dir = File(context.applicationContext.filesDir, "regions/$regionSlug").apply {
+        fun getRegionDbFile(context: Context, regionSlug: String? = null): File {
+            val config = RegionConfig.load(
+                context,
+                regionSlug ?: RegionConfig.load(context).slug
+            )
+            val dir = File(context.applicationContext.filesDir, config.regionDirPath).apply {
                 mkdirs()
             }
-            return File(dir, "$regionSlug.db")
+            return File(dir, config.dbFileName)
         }
 
         fun ensureRegionDbCopiedFromAsset(
             context: Context,
-            regionSlug: String = "burren",
-            assetPath: String = "regions/$regionSlug/$regionSlug.db"
+            regionSlug: String? = null,
+            assetPath: String? = null
         ): File {
-            val destFile = getRegionDbFile(context, regionSlug)
+            val config = RegionConfig.load(
+                context,
+                regionSlug ?: RegionConfig.load(context).slug
+            )
+            val resolvedAssetPath = assetPath ?: config.dbAssetPath
+            val destFile = getRegionDbFile(context, config.slug)
             if (destFile.exists() && destFile.length() > 0L) {
                 return destFile
             }
             val tmpFile = File(destFile.parentFile, "${destFile.name}.tmp")
-            context.applicationContext.assets.open(assetPath).use { input ->
+            context.applicationContext.assets.open(resolvedAssetPath).use { input ->
                 FileOutputStream(tmpFile).use { output ->
                     input.copyTo(output)
                 }
@@ -49,11 +58,12 @@ abstract class AppDatabase : RoomDatabase() {
             return destFile
         }
 
-        fun getInstance(context: Context, regionSlug: String = "burren"): AppDatabase {
+        fun getInstance(context: Context, regionSlug: String? = null): AppDatabase {
+            val resolvedSlug = regionSlug ?: RegionConfig.load(context).slug
             return INSTANCE ?: synchronized(this) {
                 INSTANCE ?: run {
                     val appContext = context.applicationContext
-                    val dbFile = ensureRegionDbCopiedFromAsset(appContext, regionSlug)
+                    val dbFile = ensureRegionDbCopiedFromAsset(appContext, resolvedSlug)
                     Room.databaseBuilder(
                         appContext,
                         AppDatabase::class.java,

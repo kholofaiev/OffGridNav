@@ -20,6 +20,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.example.offgridnav.clases.PoiEntry
+import com.example.offgridnav.clases.RegionConfig
 import com.example.offgridnav.ui.factories.PoiMarkerIconFactory
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -47,11 +48,11 @@ fun AppMapView(
     maxZoom: Int,
     onPoiClick: (PoiEntry) -> Unit,
     modifier: Modifier = Modifier,
-    regionSlug: String = "burren",
-    mbtilesFileName: String = "burrenTiles.mbtiles",
-    assetMbtilesPath: String = "regions/burren/burrenTiles.mbtiles",
-    tileExtension: String = ".png",
-    tileSizePixels: Int = 256,
+    regionSlug: String? = null,
+    mbtilesFileName: String? = null,
+    assetMbtilesPath: String? = null,
+    tileExtension: String? = null,
+    tileSizePixels: Int? = null,
     scrollableAreaLimit: BoundingBox? = null,
     savedCenter: GeoPoint? = null,
     savedZoom: Double? = null,
@@ -59,17 +60,27 @@ fun AppMapView(
 ) {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
-    var mbtilesFile by remember(regionSlug, mbtilesFileName, assetMbtilesPath) {
+    val regionConfig = remember(regionSlug) {
+        RegionConfig.load(context, regionSlug ?: RegionConfig.load(context).slug)
+    }
+
+    val resolvedSlug = regionConfig.slug
+    val resolvedFileName = mbtilesFileName ?: regionConfig.storage.mbtiles.fileName
+    val resolvedAssetPath = assetMbtilesPath ?: regionConfig.storage.mbtiles.assetPath
+    val resolvedTileExtension = tileExtension ?: regionConfig.storage.mbtiles.defaultTileExtension
+    val resolvedTileSize = tileSizePixels ?: regionConfig.storage.mbtiles.defaultTileSizePixels
+
+    var mbtilesFile by remember(resolvedSlug, resolvedFileName, resolvedAssetPath) {
         mutableStateOf<File?>(null)
     }
 
-    LaunchedEffect(regionSlug, mbtilesFileName, assetMbtilesPath) {
+    LaunchedEffect(resolvedSlug, resolvedFileName, resolvedAssetPath) {
         mbtilesFile = null
         mbtilesFile = ensureMbtilesCopiedToRegionDir(
             context = context,
-            regionSlug = regionSlug,
-            mbtilesFileName = mbtilesFileName,
-            assetMbtilesPath = assetMbtilesPath
+            regionConfig = regionConfig,
+            mbtilesFileName = resolvedFileName,
+            assetMbtilesPath = resolvedAssetPath
         )
     }
 
@@ -83,7 +94,7 @@ fun AppMapView(
                     tileSourceName,
                     minZoom,
                     maxZoom,
-                    tileSizePixels,
+                    resolvedTileSize,
                     tileExtension,
                     emptyArray()
                 )
@@ -189,11 +200,11 @@ fun AppMapView(
 
 private suspend fun ensureMbtilesCopiedToRegionDir(
     context: Context,
-    regionSlug: String,
+    regionConfig: RegionConfig,
     mbtilesFileName: String,
     assetMbtilesPath: String
 ): File = withContext(Dispatchers.IO) {
-    val regionDir = File(context.applicationContext.filesDir, "regions/$regionSlug").apply {
+    val regionDir = File(context.applicationContext.filesDir, regionConfig.regionDirPath).apply {
         mkdirs()
     }
     val destFile = File(regionDir, mbtilesFileName)

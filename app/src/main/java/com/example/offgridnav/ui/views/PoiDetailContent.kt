@@ -111,6 +111,20 @@ fun PoiDetailContent(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
         }
+        val entranceFee = poi.entranceFee
+        if (entranceFee?.toDouble() == 0.0) {
+            Text(
+                text = "Visit is free of charge",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        } else {
+            Text(
+                text = "Price for visit $entranceFee",
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
 
         Text(
             text = poi.description,

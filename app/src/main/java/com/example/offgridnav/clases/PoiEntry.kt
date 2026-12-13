@@ -36,7 +36,7 @@ data class PoiEntry(
     val hasParking: Boolean = false,    // Чи є парковка
     val parkingPrice: Double? = null,  // Ціна за паркування
     val inTown: Boolean = false,      // Чи в місті
-    val townId: Long? = null           // Id міста
+    val townId: Long? = null         // Id міста
 
 ) {
 

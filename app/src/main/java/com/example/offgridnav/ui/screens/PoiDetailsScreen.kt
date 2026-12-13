@@ -36,6 +36,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.offgridnav.R
 import com.example.offgridnav.clases.AppDatabase
+import com.example.offgridnav.clases.RegionConfig
 import com.example.offgridnav.ui.views.PoiDetailContent
 import java.io.IOException
 
@@ -110,22 +111,27 @@ fun PoiPhotoImage(
     title: String,
     contentDescription: String?,
     modifier: Modifier = Modifier,
-    folderPath: String = "regions/burren/photos",
-    extensions: List<String> = listOf("jpg", "jpeg", "png", "webp")
+    folderPath: String? = null,
+    extensions: List<String>? = null
 ) {
     val context = LocalContext.current
+    val regionConfig = remember { RegionConfig.load(context) }
+    val resolvedFolderPath = folderPath ?: regionConfig.photosAssetFolder
+    val resolvedExtensions = extensions ?: regionConfig.storage.photos.supportedExtensions
+
     val slug = remember(title) {
         title.trim().replace("\\s+".toRegex(), "").lowercase()
     }
 
-    val imageBitmap: ImageBitmap? = remember(slug, folderPath, extensions) {
+    val imageBitmap: ImageBitmap? = remember(slug, resolvedFolderPath, resolvedExtensions) {
         loadAssetImageOrNull(
             context = context,
-            folderPath = folderPath,
+            folderPath = resolvedFolderPath,
             baseName = slug,
-            extensions = extensions
+            extensions = resolvedExtensions
         )
     }
+    // ... rest of PoiPhotoImage stays the same
 
     if (imageBitmap != null) {
         Box(

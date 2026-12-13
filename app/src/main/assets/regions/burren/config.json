@@ -1,0 +1,35 @@
+{
+  "slug": "burren",
+  "displayName": "The Burren",
+  "exploreTitle": "Explore the sites of The Burren",
+  "storage": {
+    "database": {
+      "fileName": "burren.db",
+      "assetPath": "regions/burren/burren.db"
+    },
+    "mbtiles": {
+      "tileSourceName": "burrenTiles",
+      "fileName": "burrenTiles.mbtiles",
+      "assetPath": "regions/burren/burrenTiles.mbtiles"
+    },
+    "photos": {
+      "assetFolder": "regions/burren/photos",
+      "supportedExtensions": ["jpg", "jpeg", "png", "webp"]
+    }
+  },
+  "map": {
+    "initialCenter": {
+      "latitude": 53.0,
+      "longitude": -9.15
+    },
+    "initialZoom": 13.0,
+    "minZoom": 11,
+    "maxZoom": 15,
+    "bounds": {
+      "north": 53.175,
+      "east": -8.85,
+      "south": 52.88,
+      "west": -9.5
+    }
+  }
+}

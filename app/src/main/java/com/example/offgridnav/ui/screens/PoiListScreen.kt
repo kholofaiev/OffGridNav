@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.navigation.NavController
 import com.example.offgridnav.clases.AppDatabase
 import com.example.offgridnav.clases.PoiEntry
+import com.example.offgridnav.clases.RegionConfig
 import com.example.offgridnav.ui.views.NavigationRow
 
 @Composable
@@ -42,7 +43,10 @@ fun PoiListScreen(
     onPoiClick: (PoiEntry) -> Unit
 ) {
     val context = LocalContext.current
-    val dao = remember { AppDatabase.getInstance(context).poiDao() }
+    val regionConfig = remember { RegionConfig.load(context) }
+    val dao = remember(regionConfig.slug) {
+        AppDatabase.getInstance(context, regionConfig.slug).poiDao()
+    }
     val pois by dao.observeAllPois().collectAsState(initial = emptyList())
 
     var searchQuery by remember { mutableStateOf("") }
@@ -72,7 +76,7 @@ fun PoiListScreen(
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
-            text = "Explore the sites of The Burren",
+            text = regionConfig.exploreTitle,
             style = MaterialTheme.typography.headlineSmall,
             color = MaterialTheme.colorScheme.primary
         )
