@@ -15,10 +15,8 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.navigation.NavController
-import com.example.offgridnav.clases.AppDatabase
 import com.example.offgridnav.clases.PoiEntry
 import com.example.offgridnav.clases.PoiRepository
-import com.example.offgridnav.clases.RegionConfig
 import com.example.offgridnav.ui.views.AppMapView
 import com.example.offgridnav.ui.views.NavigationRow
 import com.example.offgridnav.ui.views.PoiDetailContent
@@ -54,7 +52,6 @@ fun MapScreen(
     ) {
         AppMapView(
             pois = pois,
-            initialCenter = regionConfig.map.initialCenter,
             initialZoom = regionConfig.map.initialZoom,
             tileSourceName = regionConfig.storage.mbtiles.tileSourceName,
             minZoom = regionConfig.map.minZoom,

@@ -6,7 +6,6 @@ import androidx.room3.Ignore
 import androidx.room3.Index
 import androidx.room3.PrimaryKey
 import org.osmdroid.util.GeoPoint
-import java.time.LocalTime
 
 @Entity(
     tableName = "pois",

@@ -12,6 +12,7 @@ import androidx.annotation.DrawableRes
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.drawable.DrawableCompat
 import com.example.offgridnav.R
+import androidx.core.graphics.toColorInt
 
 object PoiMarkerIconFactory {
 
@@ -28,25 +29,25 @@ object PoiMarkerIconFactory {
 
         cache[cacheKey]?.let { return it }
 
-        val natureGreen = Color.parseColor("#2E7D32")
+        val natureGreen = "#2E7D32".toColorInt()
 
         // 1. Check specific subcategory overrides first
         val (iconRes, bgColor) = when (subKey) {
-            "cave" -> R.drawable.cave to Color.parseColor("#8D6E63")
-            "cliffs" -> R.drawable.cliffs to Color.parseColor("#8D6E63")
-            "waterfall" -> R.drawable.waterfalls to Color.parseColor("#1565C0")
-            "visitor centre" -> R.drawable.visitor_cntre to Color.parseColor("#818181")
-            "beach" -> R.drawable.beach to Color.parseColor("#EF6C00")
+            "cave" -> R.drawable.cave to "#8D6E63".toColorInt()
+            "cliffs" -> R.drawable.cliffs to "#8D6E63".toColorInt()
+            "waterfall" -> R.drawable.waterfalls to "#1565C0".toColorInt()
+            "visitor centre" -> R.drawable.visitor_cntre to "#818181".toColorInt()
+            "beach" -> R.drawable.beach to "#EF6C00".toColorInt()
             else -> {
                 // 2. Fall back to general category marker
                 when (catKey) {
-                    "culture" -> R.drawable.culture to Color.parseColor("#FFC219")       // Yellow
-                    "food & drink" -> R.drawable.food to Color.parseColor("#EF6C00")     // Warm orange // Earth brown
-                    "history" -> R.drawable.history to Color.parseColor("#818181")       // Stone Gray
-                    "landmark" -> R.drawable.landmark to Color.parseColor("#1565C0")     // Atlantic blue
+                    "culture" -> R.drawable.culture to "#FFC219".toColorInt()       // Yellow
+                    "food & drink" -> R.drawable.food to "#EF6C00".toColorInt()     // Warm orange // Earth brown
+                    "history" -> R.drawable.history to "#818181".toColorInt()       // Stone Gray
+                    "landmark" -> R.drawable.landmark to "#1565C0".toColorInt()     // Atlantic blue
                     "nature" -> R.drawable.nature to natureGreen                                     // Forest green
-                    "shopping" -> R.drawable.shopping to Color.parseColor("#C2185B")     // Berry pink
-                    else -> R.drawable.landmark to Color.parseColor("#455A64")           // Slate fallback
+                    "shopping" -> R.drawable.shopping to "#C2185B".toColorInt()     // Berry pink
+                    else -> R.drawable.landmark to "#455A64".toColorInt()           // Slate fallback
                 }
             }
         }

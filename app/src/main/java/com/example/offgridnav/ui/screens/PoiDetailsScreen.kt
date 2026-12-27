@@ -35,7 +35,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.offgridnav.R
-import com.example.offgridnav.clases.AppDatabase
 import com.example.offgridnav.clases.PoiRepository
 import com.example.offgridnav.clases.RegionConfig
 import com.example.offgridnav.ui.views.PoiDetailContent

@@ -15,19 +15,10 @@ class PoiRepository private constructor(
 
     fun observeAllPois(): Flow<List<PoiEntry>> = poiDao.observeAllPois()
 
-    fun observeByCategory(category: String): Flow<List<PoiEntry>> =
-        poiDao.observeByCategory(category)
-
-    fun observeByCategoryAndSubcategory(
-        category: String,
-        subcategory: String?
-    ): Flow<List<PoiEntry>> = poiDao.observeByCategoryAndSubcategory(category, subcategory)
-
     fun observeFavorites(): Flow<List<PoiEntry>> = poiDao.observeFavorites()
 
     fun observePoiById(id: Long): Flow<PoiEntry?> = poiDao.observePoiById(id)
 
-    suspend fun getPoiCount(): Int = poiDao.getPoiCount()
 
     suspend fun getPoiById(id: Long): PoiEntry? = poiDao.getPoiById(id)
 

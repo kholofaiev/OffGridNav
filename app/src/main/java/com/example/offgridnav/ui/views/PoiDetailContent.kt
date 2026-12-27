@@ -22,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.example.offgridnav.R
-import com.example.offgridnav.clases.PoiDao
 import com.example.offgridnav.clases.PoiEntry
 import kotlinx.coroutines.launch
 import androidx.compose.runtime.getValue
